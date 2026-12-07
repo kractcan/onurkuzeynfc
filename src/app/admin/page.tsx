@@ -20,8 +20,6 @@ export default function AdminPage() {
     lng: 0,
     links: {},
   });
-  
-  const [gettingLocation, setGettingLocation] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -49,63 +47,6 @@ export default function AdminPage() {
     } catch (error) {
       console.error('İşletmeler yüklenemedi:', error);
     }
-  };
-
-  const handleGetLocation = () => {
-    if (!navigator.geolocation) {
-      alert('Tarayıcınız konum özelliğini desteklemiyor');
-      return;
-    }
-
-    setGettingLocation(true);
-    
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setFormData((prev) => ({
-          ...prev,
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        }));
-        setGettingLocation(false);
-        
-        // Başarı bildirimi
-        const notification = document.createElement('div');
-        notification.className = 'fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-xl shadow-2xl z-50 flex items-center gap-2';
-        notification.innerHTML = `<span class="text-xl">✓</span><span class="font-semibold">Konum alındı!</span>`;
-        document.body.appendChild(notification);
-        
-        setTimeout(() => {
-          notification.remove();
-        }, 2000);
-      },
-      (error) => {
-        setGettingLocation(false);
-        
-        let errorMessage = 'Konum alınamadı';
-        if (error.code === error.PERMISSION_DENIED) {
-          errorMessage = 'Konum izni reddedildi. Tarayıcı ayarlarından izin verin.';
-        } else if (error.code === error.POSITION_UNAVAILABLE) {
-          errorMessage = 'Konum bilgisi kullanılamıyor.';
-        } else if (error.code === error.TIMEOUT) {
-          errorMessage = 'Konum alma zaman aşımına uğradı.';
-        }
-        
-        // Hata bildirimi
-        const notification = document.createElement('div');
-        notification.className = 'fixed top-4 right-4 bg-orange-600 text-white px-6 py-3 rounded-xl shadow-2xl z-50 flex items-center gap-2';
-        notification.innerHTML = `<span class="text-xl">ℹ️</span><span class="font-semibold">${errorMessage}</span>`;
-        document.body.appendChild(notification);
-        
-        setTimeout(() => {
-          notification.remove();
-        }, 4000);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0
-      }
-    );
   };
 
   // Otomatik kaydetme fonksiyonu
@@ -409,10 +350,10 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">
-                    Enlem (Lat)
+                    Enlem (Lat) - Opsiyonel
                   </label>
                   <input
                     type="number"
@@ -427,7 +368,7 @@ export default function AdminPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">
-                    Boylam (Lng)
+                    Boylam (Lng) - Opsiyonel
                   </label>
                   <input
                     type="number"
@@ -440,30 +381,10 @@ export default function AdminPage() {
                     className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded text-white focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
-                <div className="flex items-end">
-                  <button
-                    type="button"
-                    onClick={handleGetLocation}
-                    disabled={gettingLocation}
-                    className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-700 text-white py-2 px-3 rounded transition-colors flex items-center justify-center gap-2"
-                  >
-                    {gettingLocation ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white"></div>
-                        Alınıyor...
-                      </>
-                    ) : (
-                      <>
-                        <span>📍</span>
-                        Konumumu Al
-                      </>
-                    )}
-                  </button>
-                </div>
               </div>
               
               <p className="text-xs text-gray-500 -mt-2">
-                💡 İpucu: Konum vermek opsiyoneldir. Google Maps'ten koordinat kopyalayabilir veya "Konumumu Al" butonunu kullanabilirsiniz.
+                💡 Google Maps'ten koordinat kopyalayabilirsiniz (Opsiyonel)
               </p>
 
               <div className="border-t border-gray-700 pt-4">
