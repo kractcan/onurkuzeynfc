@@ -28,11 +28,7 @@ export default function CategoryPage() {
   const [businesses, setBusinesses] = useState<BusinessWithDistance[]>([]);
   const [filteredBusinesses, setFilteredBusinesses] = useState<BusinessWithDistance[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const [locationError, setLocationError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [nearestBusiness, setNearestBusiness] = useState<string | null>(null);
-
   // İşletmeleri yükle
   useEffect(() => {
     async function fetchBusinesses() {
@@ -60,7 +56,8 @@ export default function CategoryPage() {
     fetchBusinesses();
   }, [category]);
 
-  // Konum izni iste
+  /*
+  // Konum izni iste - KALDIRILDI
   const requestLocation = () => {
     if (!navigator.geolocation) {
       setLocationError('Tarayıcınız konum özelliğini desteklemiyor');
@@ -97,6 +94,7 @@ export default function CategoryPage() {
       }
     );
   };
+  */
 
   // Arama filtresi
   useEffect(() => {
@@ -162,39 +160,7 @@ export default function CategoryPage() {
           <div className="w-20"></div>
         </div>
 
-        {/* Konum Butonu */}
-        {!userLocation && (
-          <div className="relative group">
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl blur opacity-30 group-hover:opacity-60 transition duration-300"></div>
-            <button
-              onClick={requestLocation}
-              className="relative w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold py-4 px-6 rounded-xl transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-blue-500/30"
-            >
-              <span className="flex items-center justify-center gap-2">
-                <span className="text-xl">📍</span>
-                Yakınımdakileri Bul
-              </span>
-            </button>
-          </div>
-        )}
-
-        {userLocation && (
-          <div className="bg-gradient-to-r from-green-900/40 to-emerald-900/40 backdrop-blur-sm border border-green-700/50 rounded-xl p-4 shadow-lg shadow-green-900/20">
-            <div className="flex items-center justify-center gap-2 text-green-400">
-              <span className="text-lg animate-pulse">✓</span>
-              <span className="font-medium">Konum alındı, en yakınlar gösteriliyor</span>
-            </div>
-          </div>
-        )}
-
-        {locationError && (
-          <div className="bg-gradient-to-r from-red-900/40 to-pink-900/40 backdrop-blur-sm border border-red-700/50 rounded-xl p-4 shadow-lg shadow-red-900/20">
-            <div className="flex items-center justify-center gap-2 text-red-400">
-              <span className="text-lg">⚠️</span>
-              <span className="font-medium">{locationError}</span>
-            </div>
-          </div>
-        )}
+        {/* Konum Butonu - KALDIRILDI */}
 
         {/* Arama */}
         <div className="relative group">
@@ -225,7 +191,7 @@ export default function CategoryPage() {
               key={business.id}
               business={business}
               distance={business.distance}
-              isNearby={business.id === nearestBusiness}
+              isNearby={false}
               onClick={() => handleBusinessClick(business)}
             />
           ))}
