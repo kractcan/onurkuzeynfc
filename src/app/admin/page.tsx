@@ -20,6 +20,8 @@ export default function AdminPage() {
     lng: 0,
     links: {},
   });
+  
+  const [gettingLocation, setGettingLocation] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -55,6 +57,8 @@ export default function AdminPage() {
       return;
     }
 
+    setGettingLocation(true);
+    
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setFormData((prev) => ({
@@ -62,10 +66,44 @@ export default function AdminPage() {
           lat: position.coords.latitude,
           lng: position.coords.longitude,
         }));
-        alert('Konum alındı!');
+        setGettingLocation(false);
+        
+        // Başarı bildirimi
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-xl shadow-2xl z-50 flex items-center gap-2';
+        notification.innerHTML = `<span class="text-xl">✓</span><span class="font-semibold">Konum alındı!</span>`;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+          notification.remove();
+        }, 2000);
       },
       (error) => {
-        alert('Konum alınamadı: ' + error.message);
+        setGettingLocation(false);
+        
+        let errorMessage = 'Konum alınamadı';
+        if (error.code === error.PERMISSION_DENIED) {
+          errorMessage = 'Konum izni reddedildi. Tarayıcı ayarlarından izin verin.';
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          errorMessage = 'Konum bilgisi kullanılamıyor.';
+        } else if (error.code === error.TIMEOUT) {
+          errorMessage = 'Konum alma zaman aşımına uğradı.';
+        }
+        
+        // Hata bildirimi
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-4 right-4 bg-orange-600 text-white px-6 py-3 rounded-xl shadow-2xl z-50 flex items-center gap-2';
+        notification.innerHTML = `<span class="text-xl">ℹ️</span><span class="font-semibold">${errorMessage}</span>`;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+          notification.remove();
+        }, 4000);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
       }
     );
   };
@@ -381,9 +419,10 @@ export default function AdminPage() {
                     step="any"
                     value={formData.lat || 0}
                     onChange={(e) =>
-                      setFormData({ ...formData, lat: parseFloat(e.target.value) })
+                      setFormData({ ...formData, lat: parseFloat(e.target.value) || 0 })
                     }
-                    className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded text-white focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                    placeholder="Örn: 41.0082"
+                    className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded text-white focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
@@ -395,21 +434,37 @@ export default function AdminPage() {
                     step="any"
                     value={formData.lng || 0}
                     onChange={(e) =>
-                      setFormData({ ...formData, lng: parseFloat(e.target.value) })
+                      setFormData({ ...formData, lng: parseFloat(e.target.value) || 0 })
                     }
-                    className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded text-white focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                    placeholder="Örn: 28.9784"
+                    className="w-full px-3 py-2 bg-gray-800/50 border border-gray-700 rounded text-white focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div className="flex items-end">
                   <button
                     type="button"
                     onClick={handleGetLocation}
-                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-3 rounded transition-colors"
+                    disabled={gettingLocation}
+                    className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-700 text-white py-2 px-3 rounded transition-colors flex items-center justify-center gap-2"
                   >
-                    📍 Mevcut Konumumu Al
+                    {gettingLocation ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white"></div>
+                        Alınıyor...
+                      </>
+                    ) : (
+                      <>
+                        <span>📍</span>
+                        Konumumu Al
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
+              
+              <p className="text-xs text-gray-500 -mt-2">
+                💡 İpucu: Konum vermek opsiyoneldir. Google Maps'ten koordinat kopyalayabilir veya "Konumumu Al" butonunu kullanabilirsiniz.
+              </p>
 
               <div className="border-t border-gray-700 pt-4">
                 <h3 className="text-lg font-semibold text-white mb-3">Linkler</h3>
